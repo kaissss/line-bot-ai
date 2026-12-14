@@ -9,7 +9,7 @@ async function testGroq() {
   const start = Date.now();
   const completion = await groq.chat.completions.create({
     messages: [{ role: 'user', content: 'Say hello!' }],
-    model: 'llama-3.3-70b-versatile',
+    model: 'openai/gpt-oss-120b',
   });
   const elapsed = Date.now() - start;
   

@@ -9,7 +9,7 @@ variables:
   - name: webAppName
     value: 'line-bot-ai.app'
   - name: environmentName
-    value: 'test1'
+    value: 'line-bot-ai'
   - name: vmImageName
     value: 'ubuntu-latest'
 

@@ -9,7 +9,7 @@ variables:
     value: 'ec407c33-8b8f-430f-a27e-8c8f3a844293'
 
   - name: webAppName
-    value: 'line-bot-ai.app'
+    value: 'line-bot-ai'
 
   - name: environmentName
     value: 'line-bot-ai'

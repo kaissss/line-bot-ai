@@ -17,6 +17,7 @@ variables:
   - name: vmImageName
     value: 'ubuntu-latest'
 
+
 stages:
 
   # ==========================================
@@ -113,9 +114,11 @@ stages:
             deploy:
               steps:
 
+                # ----------------------------------
+                # 1. Deploy ZIP Package
+                # ----------------------------------
                 - task: AzureWebApp@1
                   displayName: 'Deploy Node.js Web App'
-
                   inputs:
                     azureSubscription: $(azureSubscription)
                     appType: webAppLinux
@@ -124,26 +127,82 @@ stages:
                     package: '$(Pipeline.Workspace)/drop/$(Build.BuildId).zip'
                     startUpCommand: 'npm run start'
 
-                    # Azure App Service Environment Variables
-                    appSettings: |
-                      -LINE_CHANNEL_ACCESS_TOKEN "$(LINE_CHANNEL_ACCESS_TOKEN)"
-                      -LINE_CHANNEL_SECRET "$(LINE_CHANNEL_SECRET)"
-                      -AI_PROVIDER "$(AI_PROVIDER)"
-                      -GROQ_API_KEY "$(GROQ_API_KEY)"
-                      -GROQ_MODEL "$(GROQ_MODEL)"
-                      -OPENROUTER_API_KEY "$(OPENROUTER_API_KEY)"
-                      -OPENROUTER_MODEL "$(OPENROUTER_MODEL)"
-                      -OPENCODE_API_KEY "$(OPENCODE_API_KEY)"
-                      -OPENCODE_MODEL "$(OPENCODE_MODEL)"
-                      -POLLINATIONS_API_KEY "$(POLLINATIONS_API_KEY)"
-                      -POLLINATIONS_MODEL "$(POLLINATIONS_MODEL)"
-                      -PORT "$(PORT)"
-                      -GEMINI_API_KEY "$(GEMINI_API_KEY)"
-                      -GOOGLE_API_KEY "$(GOOGLE_API_KEY)"
-                      -GOOGLE_CX "$(GOOGLE_CX)"
-                      -SPEECHIFY_API_KEY "$(SPEECHIFY_API_KEY)"
-                      -CLOUDINARY_CLOUD_NAME "$(CLOUDINARY_CLOUD_NAME)"
-                      -CLOUDINARY_API_KEY "$(CLOUDINARY_API_KEY)"
-                      -CLOUDINARY_API_SECRET "$(CLOUDINARY_API_SECRET)"
-                      -GCS_CREDENTIALS "$(GCS_CREDENTIALS)"
-                      -GCS_BUCKET_NAME "$(GCS_BUCKET_NAME)"
+
+                # ----------------------------------
+                # 2. Update App Service Settings
+                # ----------------------------------
+                - task: AzureCLI@2
+                  displayName: 'Update App Service Settings'
+                  inputs:
+                    azureSubscription: $(azureSubscription)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+
+                      echo "Finding App Service Resource Group..."
+
+                      RESOURCE_GROUP=$(az webapp show \
+                        --name "$WEB_APP_NAME" \
+                        --query resourceGroup \
+                        --output tsv)
+
+                      if [ -z "$RESOURCE_GROUP" ]; then
+                        echo "ERROR: Cannot find App Service Resource Group."
+                        exit 1
+                      fi
+
+                      echo "Updating App Service settings..."
+
+                      settings=(
+                        "LINE_CHANNEL_ACCESS_TOKEN=${LINE_CHANNEL_ACCESS_TOKEN}"
+                        "LINE_CHANNEL_SECRET=${LINE_CHANNEL_SECRET}"
+                        "AI_PROVIDER=${AI_PROVIDER}"
+                        "GROQ_API_KEY=${GROQ_API_KEY}"
+                        "GROQ_MODEL=${GROQ_MODEL}"
+                        "OPENROUTER_API_KEY=${OPENROUTER_API_KEY}"
+                        "OPENROUTER_MODEL=${OPENROUTER_MODEL}"
+                        "OPENCODE_API_KEY=${OPENCODE_API_KEY}"
+                        "OPENCODE_MODEL=${OPENCODE_MODEL}"
+                        "POLLINATIONS_API_KEY=${POLLINATIONS_API_KEY}"
+                        "POLLINATIONS_MODEL=${POLLINATIONS_MODEL}"
+                        "GEMINI_API_KEY=${GEMINI_API_KEY}"
+                        "GOOGLE_API_KEY=${GOOGLE_API_KEY}"
+                        "GOOGLE_CX=${GOOGLE_CX}"
+                        "SPEECHIFY_API_KEY=${SPEECHIFY_API_KEY}"
+                        "CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}"
+                        "CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}"
+                        "CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}"
+                        "GCS_CREDENTIALS=${GCS_CREDENTIALS}"
+                        "GCS_BUCKET_NAME=${GCS_BUCKET_NAME}"
+                      )
+
+                      az webapp config appsettings set \
+                        --resource-group "$RESOURCE_GROUP" \
+                        --name "$WEB_APP_NAME" \
+                        --settings "${settings[@]}" \
+                        --output none
+
+                      echo "App Service settings updated successfully."
+
+                  env:
+                    WEB_APP_NAME: $(webAppName)
+                    LINE_CHANNEL_ACCESS_TOKEN: $(LINE_CHANNEL_ACCESS_TOKEN)
+                    LINE_CHANNEL_SECRET: $(LINE_CHANNEL_SECRET)
+                    AI_PROVIDER: $(AI_PROVIDER)
+                    GROQ_API_KEY: $(GROQ_API_KEY)
+                    GROQ_MODEL: $(GROQ_MODEL)
+                    OPENROUTER_API_KEY: $(OPENROUTER_API_KEY)
+                    OPENROUTER_MODEL: $(OPENROUTER_MODEL)
+                    OPENCODE_API_KEY: $(OPENCODE_API_KEY)
+                    OPENCODE_MODEL: $(OPENCODE_MODEL)
+                    POLLINATIONS_API_KEY: $(POLLINATIONS_API_KEY)
+                    POLLINATIONS_MODEL: $(POLLINATIONS_MODEL)
+                    GEMINI_API_KEY: $(GEMINI_API_KEY)
+                    GOOGLE_API_KEY: $(GOOGLE_API_KEY)
+                    GOOGLE_CX: $(GOOGLE_CX)
+                    SPEECHIFY_API_KEY: $(SPEECHIFY_API_KEY)
+                    CLOUDINARY_CLOUD_NAME: $(CLOUDINARY_CLOUD_NAME)
+                    CLOUDINARY_API_KEY: $(CLOUDINARY_API_KEY)
+                    CLOUDINARY_API_SECRET: $(CLOUDINARY_API_SECRET)
+                    GCS_CREDENTIALS: $(GCS_CREDENTIALS)
+                    GCS_BUCKET_NAME: $(GCS_BUCKET_NAME)
